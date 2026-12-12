@@ -70,3 +70,7 @@ Les tests font partie du système de vérité et ne doivent pas devenir une seco
 Une archive, un ZIP, un snapshot `golden/`, une pièce jointe de projet ou un ancien document peut être utile pour l'historique ou la géométrie, mais **ne doit jamais remplacer la palette runtime courante**.
 
 Toute évolution future de palette se fait d'abord dans `data/music-theory/tonality-colors.json`. Les renderers doivent consommer ce fichier, pas recopier ses valeurs.
+
+## Correction du 12/12/2026 — basse à gauche
+
+Pour les septièmes, la basse est une touche supplémentaire fixe de l’octave 1, de couleur base (ou neutral pour 7). Les notes de main droite commencent en octave 2 et sont seules renversées. Le template verrouillé reste inchangé ; une octave est copiée pixel à pixel pour obtenir un PNG 1054×254. Les triades ne changent pas.

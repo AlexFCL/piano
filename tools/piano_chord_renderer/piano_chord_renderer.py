@@ -20,6 +20,7 @@ ALL_SLOTS = (
     "C1", "C#1", "D1", "D#1", "E1", "F1", "F#1", "G1", "G#1", "A1", "A#1", "B1",
     "C2", "C#2", "D2", "D#2", "E2", "F2", "F#2", "G2", "G#2", "A2", "A#2", "B2",
 )
+EXTENDED_SLOTS = ALL_SLOTS + tuple(slot[:-1] + "3" for slot in ALL_SLOTS[:12])
 ROOT_ORDER = ("C", "D", "E", "F", "G", "A", "B", "C#", "Db", "D#", "Eb", "F#", "Gb", "G#", "Ab", "A#", "Bb")
 LETTERS = ("C", "D", "E", "F", "G", "A", "B")
 NATURAL_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
@@ -35,9 +36,13 @@ class Geometry:
     black_boxes: Dict[str, Tuple[int, int, int, int]]
 
     @property
+    def white_slots(self) -> tuple[str, ...]:
+        return WHITE_SLOTS + (tuple(slot[:-1] + "3" for slot in WHITE_SLOTS[:7]) if len(self.white_boundaries) == 22 else ())
+
+    @property
     def white_boxes(self) -> Dict[str, Tuple[int, int, int, int]]:
         out = {}
-        for i, slot in enumerate(WHITE_SLOTS):
+        for i, slot in enumerate(self.white_slots):
             out[slot] = (
                 self.white_boundaries[i] + 1,
                 self.top + 1,
@@ -50,7 +55,7 @@ class Geometry:
     def white_centers(self) -> Dict[str, float]:
         return {
             slot: (self.white_boundaries[i] + self.white_boundaries[i + 1]) / 2
-            for i, slot in enumerate(WHITE_SLOTS)
+            for i, slot in enumerate(self.white_slots)
         }
 
     @property
@@ -126,6 +131,24 @@ def detect_geometry(template: Image.Image) -> Geometry:
                 break
         black_boxes[slot] = (x1, top, x2, y2)
     return Geometry(width, height, top, bottom, boundaries, black_boxes)
+
+
+def extend_template(template: Image.Image, geom: Geometry) -> tuple[Image.Image, Geometry]:
+    """Append one exact canonical octave, preserving the existing keyboard pixels."""
+    left, middle = geom.white_boundaries[0], geom.white_boundaries[7]
+    end = geom.white_boundaries[-1]
+    octave_width = middle - left
+    shift = end - left
+    extended = Image.new("RGB", (geom.width + octave_width, geom.height), WHITE)
+    extended.paste(template.crop((0, 0, end, geom.height)), (0, 0))
+    extended.paste(template.crop((left, 0, middle, geom.height)), (end, 0))
+    extended.paste(template.crop((end, 0, geom.width, geom.height)), (end + octave_width, 0))
+    boundaries = geom.white_boundaries + tuple(x + shift for x in geom.white_boundaries[1:8])
+    black_boxes = dict(geom.black_boxes)
+    for slot in BLACK_SLOTS[:5]:
+        x1, y1, x2, y2 = geom.black_boxes[slot]
+        black_boxes[slot[:-1] + "3"] = (x1 + shift, y1, x2 + shift, y2)
+    return extended, Geometry(extended.width, extended.height, geom.top, geom.bottom, boundaries, black_boxes)
 
 
 def note_to_pc(note: str) -> int:
@@ -218,6 +241,21 @@ def choose_slots(labels: list[str], inversion: int) -> list[str]:
     return [ALL_SLOTS[pitch] for pitch in candidates[0][1]]
 
 
+def choose_seventh_slots(root: str, labels: list[str], inversion: int) -> list[str]:
+    """Fixed first-octave bass; right hand starts in octave two."""
+    ordered = _ordered_for_inversion(labels, inversion)
+    pitches = [12 + note_to_pc(ordered[0])]
+    for label in ordered[1:]:
+        pitch = 12 + note_to_pc(label)
+        while pitch <= pitches[-1]:
+            pitch += 12
+        pitches.append(pitch)
+    bass = note_to_pc(root)
+    if not (bass < pitches[0] and pitches[-1] < len(EXTENDED_SLOTS)):
+        raise ValueError(f"Voicing hors clavier: {root}, {ordered}")
+    return [EXTENDED_SLOTS[p] for p in [bass, *pitches]]
+
+
 def load_tonality_colors(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     aliases = {}
@@ -266,14 +304,20 @@ def render_chord(template_path: Path, colors_path: Path, root: str, quality: str
         raise ValueError(f"Tonique absente de la palette: {root}")
 
     labels = chord_labels(root, quality, voices)
-    slots = choose_slots(labels, inversion)
     ordered_labels = _ordered_for_inversion(labels, inversion)
+    is_seventh = quality in SEVENTH_QUALITIES
+    if is_seventh:
+        template, geom = extend_template(template, geom)
+        slots = choose_seventh_slots(root, labels, inversion)
+        ordered_labels = [root, *ordered_labels]
+    else:
+        slots = choose_slots(labels, inversion)
     label_by_slot = dict(zip(slots, ordered_labels))
     if quality in ("major", "minor"):
         fill_hex = colors[root][quality]
     else:
         fill_hex = None
-    note_colors = chord_note_colors(colors, root, quality, labels)
+    note_colors = chord_note_colors(colors, root, quality, ordered_labels)
     if fill_hex is None and len(set(note_colors.values())) == 1:
         fill_hex = next(iter(note_colors.values()))
     fill_by_slot = {slot: hex_to_rgb(note_colors[label]) for slot, label in label_by_slot.items()}
@@ -313,6 +357,9 @@ def render_chord(template_path: Path, colors_path: Path, root: str, quality: str
         "inversion": inversion,
         "color": fill_hex,
         "voices": voices,
+        "bass_slot": slots[0] if is_seventh else None,
+        "right_hand_slots": slots[1:] if is_seventh else slots,
+        "right_hand_labels": ordered_labels[1:] if is_seventh else ordered_labels,
         "colors_by_slot": {slot: note_colors[label] for slot, label in label_by_slot.items()},
         "family": colors[root]["family"],
         "labels": ordered_labels,

@@ -27,8 +27,8 @@ Toute image d'accord doit dériver du template officiel 711×254, par compositin
 
 ## Invariants
 
-- format : 711×254 ;
-- exactement trois ou quatre notes actives selon le voicing ;
+- format : 711×254 pour les triades ; 1054×254 pour les septièmes, par ajout d’une octave exacte du template verrouillé ;
+- triades : trois notes actives ; septièmes : basse fixe + trois ou quatre notes main droite, soit quatre ou cinq touches distinctes ;
 - couleur issue de la table tonique/mode canonique ;
 - la nature blanche/noire de la touche ne détermine jamais sa couleur ;
 - libellé théorique distinct du slot physique ;
@@ -41,4 +41,4 @@ Les tests de ce renderer doivent résoudre leurs couleurs attendues depuis `data
 
 ## Voicings de septième (12/12/2026)
 
-Voir `docs/chatgpt/PALETTE_TONALITES_ACCORDS_GAMMES_V1.md`, section 7. Le moteur conserve les 102 triades historiques et ajoute les 476 PNG des septièmes. La basse est indiquée séparément dans l'application, jamais dessinée comme une touche supplémentaire.
+Voir `docs/chatgpt/PALETTE_TONALITES_ACCORDS_GAMMES_V1.md`, section 7. Le moteur conserve les 102 triades historiques et ajoute les 476 PNG des septièmes. La basse est dessinée dans la première octave, fixe pour une tonique donnée. La main droite commence dans la deuxième octave et peut déborder dans la troisième. Seule la main droite est renversée.

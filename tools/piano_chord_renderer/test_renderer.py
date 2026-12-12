@@ -15,6 +15,9 @@ from piano_chord_renderer import (
     choose_slots,
     note_to_pc,
     ALL_SLOTS,
+    EXTENDED_SLOTS,
+    extend_template,
+    choose_seventh_slots,
     SEVENTH_QUALITIES,
 )
 
@@ -29,6 +32,7 @@ class ChordRendererTests(unittest.TestCase):
         cls.colors = load_tonality_colors(COLORS)
         cls.template = Image.open(TEMPLATE).convert("RGB")
         cls.geom = detect_geometry(cls.template)
+        cls.extended, cls.ext_geom = extend_template(cls.template, cls.geom)
 
     def render(self, root, quality, inversion, voices=3):
         td = tempfile.TemporaryDirectory()
@@ -88,19 +92,27 @@ class ChordRendererTests(unittest.TestCase):
                         with self.subTest(root=root, quality=quality, voices=voices, inversion=inversion):
                             image, report = self.render(root, quality, inversion, voices)
                             slots = report["active_slots"]
-                            self.assertEqual(image.size, (711, 254))
-                            self.assertEqual(len(slots), voices)
-                            self.assertEqual(report["labels"], labels[inversion:] + labels[:inversion])
-                            self.assertEqual([ALL_SLOTS.index(s) for s in slots], sorted(ALL_SLOTS.index(s) for s in slots))
-                            for slot in ALL_SLOTS:
-                                if slot in self.geom.white_boxes:
-                                    x1, y1, x2, y2 = self.geom.white_boxes[slot]
+                            self.assertEqual(image.size, (1054, 254))
+                            self.assertEqual(len(slots), voices + 1)
+                            self.assertEqual(len(set(slots)), voices + 1)
+                            self.assertEqual(report["labels"], [root] + labels[inversion:] + labels[:inversion])
+                            self.assertEqual(report["bass_slot"], ALL_SLOTS[note_to_pc(root)])
+                            self.assertEqual(report["right_hand_slots"], slots[1:])
+                            self.assertEqual(report["right_hand_labels"], labels[inversion:] + labels[:inversion])
+                            pitches = [EXTENDED_SLOTS.index(s) for s in slots]
+                            self.assertEqual(pitches, sorted(pitches))
+                            self.assertTrue(all(p >= 12 for p in pitches[1:]))
+                            self.assertEqual([p % 12 for p in pitches], [note_to_pc(n) for n in report["labels"]])
+                            self.assertLess(pitches[-1] - pitches[1], 12)
+                            for slot in EXTENDED_SLOTS:
+                                if slot in self.ext_geom.white_boxes:
+                                    x1, y1, x2, y2 = self.ext_geom.white_boxes[slot]
                                     point = ((x1 + x2) // 2, 180)
                                 else:
-                                    x1, y1, x2, y2 = self.geom.black_boxes[slot]
+                                    x1, y1, x2, y2 = self.ext_geom.black_boxes[slot]
                                     point = ((x1 + x2) // 2, 60)
                                 if slot not in slots:
-                                    self.assertEqual(image.getpixel(point), self.template.getpixel(point))
+                                    self.assertEqual(image.getpixel(point), self.extended.getpixel(point))
                                     continue
                                 label = report["labels_by_slot"][slot]
                                 if quality == "7":
@@ -115,6 +127,17 @@ class ChordRendererTests(unittest.TestCase):
                                 self.assertEqual(image.getpixel(point), hex_to_rgb(color))
                             count += 1
         self.assertEqual(count, 476)
+
+    def test_fixed_bass_examples_and_template_extension(self):
+        self.assertEqual(self.extended.size, (1054, 254))
+        self.assertEqual(self.extended.crop((0, 0, 700, 254)).tobytes(),
+                         self.template.crop((0, 0, 700, 254)).tobytes())
+        self.assertEqual(self.extended.crop((700, 0, 1043, 254)).tobytes(),
+                         self.template.crop((14, 0, 357, 254)).tobytes())
+        self.assertEqual(choose_seventh_slots("C", ["C", "E", "G", "B"], 1),
+                         ["C1", "E2", "G2", "B2", "C3"])
+        self.assertEqual(choose_seventh_slots("B", ["A", "C#", "D#", "F#"], 0),
+                         ["B1", "A2", "C#3", "D#3", "F#3"])
 
     def test_invalid_sizes_and_inversions(self):
         with self.assertRaises(ValueError):

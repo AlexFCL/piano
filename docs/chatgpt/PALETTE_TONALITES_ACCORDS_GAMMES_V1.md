@@ -89,7 +89,7 @@ La règle visuelle des **accords min7** n'est pas encore spécifiée dans cette 
 
 ## 7. Voicings main droite — décision du 12/12/2026
 
-Cette section complète et remplace les limitations de la section 6. La basse est indépendante : elle n'est pas dessinée dans le clavier de réponse. Les exemples ci-dessous sont transposés aux 17 graphies déjà disponibles.
+Cette section complète et remplace les limitations de la section 6. La basse est indépendante et désormais dessinée dans la première octave, à gauche de toutes les notes de main droite. Les trois ou quatre sons désignent la main droite uniquement. La fondamentale répétée à droite conserve sa couleur base, sauf dominante 7 intégralement neutre. Les exemples ci-dessous sont transposés aux 17 graphies déjà disponibles.
 
 | Famille affichée | 3 sons | 4 sons | Couleur de la triade supérieure |
 |---|---|---|---|
@@ -99,3 +99,5 @@ Cette section complète et remplace les limitations de la section 6. La basse es
 | Cm7b5 | Eb Gb Bb | C Eb Gb Bb | Eb mineur |
 
 Le C7 à quatre sons est volontairement un C9 avec basse C (E naturel, pas Eb), mais la consigne affiche C7. Son ordre de départ est Bb D E G. Les autres voicings à quatre sons ajoutent la fondamentale, de couleur base de la tonique. La variante neutral a été ajoutée au JSON canonique, identique pour toutes les familles. Les renversements sont des rotations ascendantes de la main droite, 3 ou 4 positions selon la taille; la basse reste la fondamentale. La note théorique et le slot physique restent séparés.
+
+Correction du placement (12/12/2026) : les 476 septièmes sont affichées sur trois octaves par compositing du template officiel. La basse reste au même slot de l’octave 1 dans tous les renversements. Les notes main droite commencent en octave 2. Les modes 3/4 sons sont mutuellement exclusifs dans l’interface.

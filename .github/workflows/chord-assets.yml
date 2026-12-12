@@ -10,6 +10,9 @@ on:
       - "tools/piano_chord_renderer/requirements.txt"
       - "tools/piano_chord_renderer/test_renderer.py"
       - "js/chord_catalog.js"
+      - "js/chords_script.js"
+      - "chords.html"
+      - "tests/test_chord_modes.js"
       - "tests/test_chord_catalog.js"
       - ".github/workflows/chord-assets.yml"
       - "data/music-theory/tonality-colors.json"
@@ -146,7 +149,9 @@ jobs:
           PY
 
       - name: Check runtime catalog and generated image paths
-        run: node tests/test_chord_catalog.js
+        run: |
+          node tests/test_chord_catalog.js
+          node tests/test_chord_modes.js
 
       - name: Commit generated chord assets
         run: |

@@ -30,3 +30,7 @@ python -m unittest -v test_renderer.py
 La suite couvre les 578 combinaisons, la palette documentée, les trois positions de C majeur et plusieurs orthographes enharmoniques.
 
 Les nouveaux fichiers suivent `<tonique>-<maj7|min7|7|m7b5>-<3|4>-<fond|1er|2eme|3eme>.png`. Le troisième renversement n'existe qu'à quatre sons.
+
+## Basse fixe et modes exclusifs — 12/12/2026
+
+Les 476 septièmes ont une basse indépendante à gauche, dans la première octave. Les 3 ou 4 notes de main droite sont dans les octaves 2–3 ; seule leur rotation change. Le PNG de 1054×254 est composé du template 711×254 verrouillé et d’une copie exacte d’une octave. Les 102 triades conservent le format et le rendu d’origine. Les tests contrôlent la basse fixe, la séparation physique des mains, le nombre de touches, les couleurs et les rotations pour les 476 variantes.

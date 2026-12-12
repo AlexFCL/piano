@@ -48,16 +48,13 @@ function setButtonState(button, isActive) {
     button.setAttribute("aria-pressed", String(isActive));
 }
 
-function syncFilters(preferFour = false) {
+function syncFilters() {
     const voices = getActiveValues("voices").map(Number);
     const qualityButtons = filterButtons.filter(b => b.dataset.filterGroup === "quality");
     qualityButtons.forEach(b => {
         b.disabled = !qualities[b.dataset.value].voices.some(v => voices.includes(v));
         b.setAttribute("aria-pressed", String(!b.disabled && b.classList.contains("is-active")));
     });
-    if (preferFour && voices.includes(4) && !getActiveValues("quality").some(q => qualities[q].voices.includes(4))) {
-        setButtonState(qualityButtons.find(b => b.dataset.value === "maj7"), true);
-    }
     if (!getActiveValues("quality").length) setButtonState(qualityButtons.find(b => !b.disabled), true);
     const fourAvailable = voices.includes(4) && getActiveValues("quality").some(q => qualities[q].voices.includes(4));
     const third = filterButtons.find(b => b.dataset.filterGroup === "inversion" && b.dataset.value === "3eme");
@@ -77,6 +74,13 @@ filterButtons.forEach((button) => {
         const activeInGroup = buttonsInGroup.filter(
             (candidate) => !candidate.disabled && candidate.classList.contains("is-active")
         );
+
+        if (group === "voices") {
+            buttonsInGroup.forEach(candidate => setButtonState(candidate, candidate === button));
+            syncFilters();
+            controlsHint.textContent = "Mode " + button.dataset.value + " sons sélectionné. Il s'appliquera au prochain accord.";
+            return;
+        }
 
         if (group === "root") {
             const allButton = buttonsInGroup.find((candidate) => candidate.dataset.value === "all");
@@ -111,7 +115,7 @@ filterButtons.forEach((button) => {
         }
 
         setButtonState(button, !button.classList.contains("is-active"));
-        syncFilters(group === "voices" && button.dataset.value === "4");
+        syncFilters();
         // When only a 4-note position is selected, keep the pool non-empty
         // after changing the active chord families.
         if (!buildPool().length) {
@@ -170,7 +174,9 @@ function startRound() {
     if (!chord) return;
 
     const roundDelay = updateTime;
-    const imagePath = getImagePath(chord);
+    const isSeventh = qualities[chord.quality].voices.length > 1;
+    const imagePath = getImagePath(chord) + (isSeventh ? "?v=20261212-bass-left" : "");
+    chordImage.classList.toggle("with-bass", isSeventh);
 
     renderQuestion(chord);
     phaseLabel.textContent = `À toi — réponse dans ${formatSeconds(roundDelay)} s`;
@@ -189,7 +195,7 @@ function startRound() {
         chordImage.hidden = false;
         phaseLabel.textContent = "Réponse";
         bassHint.textContent = "Main gauche : " + chord.root + " · Main droite : " + chord.voices + " sons";
-        bassHint.hidden = qualities[chord.quality].voices.length === 1;
+        bassHint.hidden = !isSeventh;
 
         nextTimer = window.setTimeout(startRound, answerDuration);
     }, roundDelay * 1000);

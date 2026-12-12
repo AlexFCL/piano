@@ -623,3 +623,6 @@ Une simple modification cosmétique locale n'impose pas forcément de réécrire
 > **Le ZIP historique reste un backup de récupération, mais GitHub est désormais la source canonique du moteur, du template et des tests.**
 
 > **Aucune suppression sans inventaire, dépendances, remplaçant et backup.**
+
+### Correctif accords du 12/12/2026
+Le générateur d’accords possède deux modes exclusifs 3 ou 4 sons main droite, 4 familles de septièmes et 476 PNG associés. Les 102 triades historiques restent inchangées. Les septièmes affichent la fondamentale fixe à gauche et une main droite seule renversée ; voir le renderer et la section 7 de la documentation palette pour les détails canoniques. Le format septièmes est 1054×254, dérivé du template 711×254. Les chiffres historiques ci-dessus précèdent cette évolution.

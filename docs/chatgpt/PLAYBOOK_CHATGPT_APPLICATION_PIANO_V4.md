@@ -181,3 +181,5 @@ Avant de proposer de retirer quoi que ce soit :
 - **Images : GitHub `tools/piano_scale_renderer/` (inclut V1.8 + renderer + template + tests)**
 - **Intention gammes : Notion**
 - **Historique : V1/V2/V3**
+
+Pour toute évolution des septièmes : garder la basse fixe à gauche, hors décompte des 3/4 sons main droite. Les modes sont exclusifs ; ne pas réintroduire un pool mixte dans l’interface. Voir la section 7 de la documentation palette et les tests du renderer.
