@@ -24,7 +24,7 @@ Si `data/music-theory/tonality-colors.json` est absent, illisible ou inaccessibl
 - Toute couleur active est résolue exclusivement depuis `tonality-colors.json`.
 - **Règle par défaut** : toutes les touches actives d'un même accord ou d'une même gamme utilisent la même couleur tonique/mode, quelle que soit leur nature physique.
 - **Exception documentée maj7 (01/10/2026)** : fondamentale = variante `base` de la tonique ; tierce, quinte et septième = variante `minor` de la tierce majeure, conformément à `PALETTE_TONALITES_ACCORDS_GAMMES_V1.md`.
-- Toute autre exception multicolore doit être explicitement spécifiée avant implémentation ; ne jamais l'inférer.
+- **Extension 12/12/2026** : les voicings à trois et quatre sons de maj7, min7 et m7b5 appliquent la couleur de la triade supérieure, et, si la fondamentale figure à la main droite, sa couleur `base`. La dominante 7 utilise la variante `neutral` identique pour toutes les toniques. Voir la section 7 de la documentation palette. Toute autre exception doit être explicitement spécifiée.
 - Les renderers ne doivent définir aucune couleur active statique dépendant du type de touche.
 - Les libellés restent blancs.
 - Une valeur recopiée dans un README, un test, un snapshot ou un ancien document ne devient jamais une source runtime.

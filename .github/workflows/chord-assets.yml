@@ -8,6 +8,10 @@ on:
       - "tools/piano_chord_renderer/piano_chord_renderer.py"
       - "tools/piano_chord_renderer/official_template.png"
       - "tools/piano_chord_renderer/requirements.txt"
+      - "tools/piano_chord_renderer/test_renderer.py"
+      - "js/chord_catalog.js"
+      - "tests/test_chord_catalog.js"
+      - ".github/workflows/chord-assets.yml"
       - "data/music-theory/tonality-colors.json"
   workflow_dispatch:
 
@@ -44,7 +48,7 @@ jobs:
         working-directory: tools/piano_chord_renderer
         run: python -m unittest -v test_renderer.py
 
-      - name: Generate all 102 chord PNGs
+      - name: Generate all 578 chord PNGs
         run: |
           python - <<'PY'
           import json
@@ -55,14 +59,14 @@ jobs:
           tool = repo / "tools" / "piano_chord_renderer"
           sys.path.insert(0, str(tool))
 
-          from piano_chord_renderer import ROOT_ORDER, render_chord
+          from piano_chord_renderer import ROOT_ORDER, SEVENTH_QUALITIES, render_chord
 
           template = tool / "official_template.png"
           colors = repo / "data" / "music-theory" / "tonality-colors.json"
           output = repo / "images" / "Chords"
           output.mkdir(parents=True, exist_ok=True)
 
-          inversion_names = {0: "fond", 1: "1er", 2: "2eme"}
+          inversion_names = {0: "fond", 1: "1er", 2: "2eme", 3: "3eme"}
           quality_names = {"major": "majeur", "minor": "mineur"}
 
           reports = {}
@@ -80,7 +84,17 @@ jobs:
                       )
                       reports[filename] = report
 
-          expected = len(ROOT_ORDER) * 2 * 3
+          for root in ROOT_ORDER:
+              for quality in SEVENTH_QUALITIES:
+                  for voices in (3, 4):
+                      for inversion in range(voices):
+                          filename = f"{root}-{quality}-{voices}-{inversion_names[inversion]}.png"
+                          reports[filename] = render_chord(
+                              template, colors, root, quality, inversion,
+                              output / filename, voices=voices,
+                          )
+
+          expected = len(ROOT_ORDER) * (2 * 3 + len(SEVENTH_QUALITIES) * (3 + 4))
           if len(reports) != expected:
               raise SystemExit(f"Expected {expected} rendered chords, got {len(reports)}")
 
@@ -115,8 +129,24 @@ jobs:
           if len(generated) != 102:
               raise SystemExit(f"Expected 102 generated PNGs, found {len(generated)}")
 
-          print("All 102 generated chord assets are present.")
+          new_qualities = ["maj7", "min7", "7", "m7b5"]
+          positions = ["fond", "1er", "2eme", "3eme"]
+          expected_new = {
+              f"{root}-{quality}-{voices}-{position}.png"
+              for root in roots for quality in new_qualities
+              for voices in (3, 4) for position in positions[:voices]
+          }
+          actual_new = {
+              p.name for p in directory.glob("*.png")
+              if any(f"-{quality}-" in p.name for quality in new_qualities)
+          }
+          if actual_new != expected_new or len(expected_new) != 476:
+              raise SystemExit(f"New assets mismatch: missing={expected_new - actual_new}, extra={actual_new - expected_new}")
+          print("All 578 generated chord assets are present.")
           PY
+
+      - name: Check runtime catalog and generated image paths
+        run: node tests/test_chord_catalog.js
 
       - name: Commit generated chord assets
         run: |

@@ -1,31 +1,3 @@
-const roots = ["C", "D", "E", "F", "G", "A", "B", "C#", "Db", "D#", "Eb", "F#", "Gb", "G#", "Ab", "A#", "Bb"];
-
-const qualities = {
-    majeur: {
-        displaySuffix: "",
-        imageSlug: "majeur"
-    },
-    mineur: {
-        displaySuffix: " mineur",
-        imageSlug: "mineur"
-    }
-};
-
-const inversions = {
-    fond: {
-        label: "fondamental",
-        imageSlug: "fond"
-    },
-    "1er": {
-        label: "1er renversement",
-        imageSlug: "1er"
-    },
-    "2eme": {
-        label: "2e renversement",
-        imageSlug: "2eme"
-    }
-};
-
 const answerDuration = 3000;
 
 const updateTimeInput = document.getElementById("update-time");
@@ -33,6 +5,7 @@ const randomValuesElement = document.getElementById("random-values");
 const phaseLabel = document.getElementById("phase-label");
 const chordImage = document.getElementById("chord-image");
 const imageError = document.getElementById("image-error");
+const bassHint = document.getElementById("bass-hint");
 const controlsHint = document.getElementById("controls-hint");
 const filterButtons = [...document.querySelectorAll("[data-filter-group]")];
 
@@ -66,13 +39,33 @@ function syncUpdateTime() {
 
 function getActiveValues(group) {
     return filterButtons
-        .filter((button) => button.dataset.filterGroup === group && button.classList.contains("is-active"))
+        .filter((button) => button.dataset.filterGroup === group && !button.disabled && button.classList.contains("is-active"))
         .map((button) => button.dataset.value);
 }
 
 function setButtonState(button, isActive) {
     button.classList.toggle("is-active", isActive);
     button.setAttribute("aria-pressed", String(isActive));
+}
+
+function syncFilters(preferFour = false) {
+    const voices = getActiveValues("voices").map(Number);
+    const qualityButtons = filterButtons.filter(b => b.dataset.filterGroup === "quality");
+    qualityButtons.forEach(b => {
+        b.disabled = !qualities[b.dataset.value].voices.some(v => voices.includes(v));
+        b.setAttribute("aria-pressed", String(!b.disabled && b.classList.contains("is-active")));
+    });
+    if (preferFour && voices.includes(4) && !getActiveValues("quality").some(q => qualities[q].voices.includes(4))) {
+        setButtonState(qualityButtons.find(b => b.dataset.value === "maj7"), true);
+    }
+    if (!getActiveValues("quality").length) setButtonState(qualityButtons.find(b => !b.disabled), true);
+    const fourAvailable = voices.includes(4) && getActiveValues("quality").some(q => qualities[q].voices.includes(4));
+    const third = filterButtons.find(b => b.dataset.filterGroup === "inversion" && b.dataset.value === "3eme");
+    third.disabled = !fourAvailable;
+    third.setAttribute("aria-pressed", String(!third.disabled && third.classList.contains("is-active")));
+    if (!getActiveValues("inversion").length) {
+        setButtonState(filterButtons.find(b => b.dataset.filterGroup === "inversion" && b.dataset.value === "fond"), true);
+    }
 }
 
 filterButtons.forEach((button) => {
@@ -82,7 +75,7 @@ filterButtons.forEach((button) => {
             (candidate) => candidate.dataset.filterGroup === group
         );
         const activeInGroup = buttonsInGroup.filter(
-            (candidate) => candidate.classList.contains("is-active")
+            (candidate) => !candidate.disabled && candidate.classList.contains("is-active")
         );
 
         if (group === "root") {
@@ -118,6 +111,12 @@ filterButtons.forEach((button) => {
         }
 
         setButtonState(button, !button.classList.contains("is-active"));
+        syncFilters(group === "voices" && button.dataset.value === "4");
+        // When only a 4-note position is selected, keep the pool non-empty
+        // after changing the active chord families.
+        if (!buildPool().length) {
+            setButtonState(filterButtons.find(b => b.dataset.filterGroup === "inversion" && b.dataset.value === "fond"), true);
+        }
         controlsHint.textContent = "Sélection mise à jour. Elle s'appliquera au prochain accord.";
     });
 });
@@ -126,21 +125,9 @@ updateTimeInput.addEventListener("input", syncUpdateTime);
 updateTimeInput.addEventListener("change", syncUpdateTime);
 
 function buildPool() {
-    const activeRootFilters = getActiveValues("root");
-    const activeRoots = activeRootFilters.includes("all") ? roots : activeRootFilters;
-    const activeQualities = getActiveValues("quality");
-    const activeInversions = getActiveValues("inversion");
-
-    return activeRoots.flatMap((root) =>
-        activeQualities.flatMap((quality) =>
-            activeInversions.map((inversion) => ({
-                root,
-                quality,
-                inversion,
-                key: `${root}|${quality}|${inversion}`
-            }))
-        )
-    );
+    const selected = getActiveValues("root");
+    return buildChordPool(selected.includes("all") ? roots : selected,
+        getActiveValues("quality"), getActiveValues("voices"), getActiveValues("inversion"));
 }
 
 function chooseChord() {
@@ -164,21 +151,13 @@ function chooseChord() {
     return chord;
 }
 
-function getImagePath(chord) {
-    const qualitySlug = qualities[chord.quality].imageSlug;
-    const inversionSlug = inversions[chord.inversion].imageSlug;
-    const imageName = `${chord.root}-${qualitySlug}-${inversionSlug}.png`;
-
-    return `images/Chords/${encodeURIComponent(imageName)}`;
-}
-
 function renderQuestion(chord) {
     const quality = qualities[chord.quality];
     const inversion = inversions[chord.inversion];
 
     randomValuesElement.innerHTML = `
         <div class="random-value">
-            ${chord.root}<span class="custom2">${quality.displaySuffix}</span>, ${inversion.label}
+            ${chord.root}<span class="custom2">${quality.displaySuffix}</span>, ${inversion.label}${quality.voices.length > 1 ? '<span class="custom3">' + chord.voices + ' sons main droite</span>' : ''}
         </div>
     `;
 }
@@ -196,6 +175,7 @@ function startRound() {
     renderQuestion(chord);
     phaseLabel.textContent = `À toi — réponse dans ${formatSeconds(roundDelay)} s`;
 
+    bassHint.hidden = true;
     chordImage.hidden = true;
     chordImage.removeAttribute("src");
     chordImage.alt = `Réponse : ${chord.root} ${chord.quality}, ${inversions[chord.inversion].label}`;
@@ -208,6 +188,8 @@ function startRound() {
         chordImage.src = imagePath;
         chordImage.hidden = false;
         phaseLabel.textContent = "Réponse";
+        bassHint.textContent = "Main gauche : " + chord.root + " · Main droite : " + chord.voices + " sons";
+        bassHint.hidden = qualities[chord.quality].voices.length === 1;
 
         nextTimer = window.setTimeout(startRound, answerDuration);
     }, roundDelay * 1000);
@@ -218,4 +200,5 @@ chordImage.addEventListener("error", () => {
     imageError.hidden = false;
 });
 
+syncFilters();
 startRound();

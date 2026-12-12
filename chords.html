@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Exercices — Générateur d'accords</title>
-    <link rel="stylesheet" href="css/chords_styles.css?v=20261001-layout2">
+    <link rel="stylesheet" href="css/chords_styles.css?v=20261212-voicings">
 </head>
 <body>
     <div class="app-shell">
@@ -30,20 +30,33 @@
             </div>
 
             <section class="filter-panel" aria-label="Sélection des accords">
-                <div class="filter-group">
+                <div class="filter-group filter-group--voices">
+                    <span class="filter-label">Nombre de sons — main droite</span>
+                    <div class="filter-buttons" role="group" aria-label="Nombre de sons">
+                        <button class="filter-button is-active" type="button" data-filter-group="voices" data-value="3" aria-pressed="true">3 sons</button>
+                        <button class="filter-button" type="button" data-filter-group="voices" data-value="4" aria-pressed="false">4 sons</button>
+                    </div>
+                </div>
+
+                <div class="filter-group filter-group--qualities">
                     <span class="filter-label">Type d'accord</span>
                     <div class="filter-buttons" role="group" aria-label="Types d'accords">
                         <button class="filter-button is-active" type="button" data-filter-group="quality" data-value="majeur" aria-pressed="true">Majeur</button>
                         <button class="filter-button is-active" type="button" data-filter-group="quality" data-value="mineur" aria-pressed="true">Mineur</button>
+                        <button class="filter-button" type="button" data-filter-group="quality" data-value="maj7" aria-pressed="false">Maj7</button>
+                        <button class="filter-button" type="button" data-filter-group="quality" data-value="min7" aria-pressed="false">min7</button>
+                        <button class="filter-button" type="button" data-filter-group="quality" data-value="7" aria-pressed="false">7</button>
+                        <button class="filter-button" type="button" data-filter-group="quality" data-value="m7b5" aria-pressed="false">m7b5</button>
                     </div>
                 </div>
 
                 <div class="filter-group filter-group--wide">
                     <span class="filter-label">Position</span>
-                    <div class="filter-buttons filter-buttons--three" role="group" aria-label="Positions de l'accord">
-                        <button class="filter-button is-active" type="button" data-filter-group="inversion" data-value="fond" aria-pressed="true">Fondamental</button>
+                    <div class="filter-buttons filter-buttons--positions" role="group" aria-label="Positions de l'accord">
+                        <button class="filter-button is-active" type="button" data-filter-group="inversion" data-value="fond" aria-pressed="true">Position fondamentale</button>
                         <button class="filter-button is-active" type="button" data-filter-group="inversion" data-value="1er" aria-pressed="true">1er renversement</button>
                         <button class="filter-button is-active" type="button" data-filter-group="inversion" data-value="2eme" aria-pressed="true">2e renversement</button>
+                        <button class="filter-button" type="button" data-filter-group="inversion" data-value="3eme" aria-pressed="false" disabled>3e renversement</button>
                     </div>
                 </div>
 
@@ -89,6 +102,7 @@
                 </div>
 
                 <div class="answer-zone">
+                    <p id="bass-hint" class="bass-hint" hidden></p>
                     <img id="chord-image" src="" alt="" hidden>
                     <p id="image-error" class="image-error" hidden>Image indisponible pour cet accord.</p>
                 </div>
@@ -96,6 +110,7 @@
         </main>
     </div>
 
-    <script src="js/chords_script.js?v=20261001-roots"></script>
+    <script src="js/chord_catalog.js?v=20261212-voicings"></script>
+    <script src="js/chords_script.js?v=20261212-voicings"></script>
 </body>
 </html>

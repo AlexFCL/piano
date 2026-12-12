@@ -157,3 +157,8 @@ Comportement fonctionnel :
 6. chaque tour affiche d’abord le nom de la gamme pendant le délai choisi ;
 7. l’image-réponse est ensuite affichée pendant 3 secondes ;
 8. lorsque plusieurs gammes sont disponibles, le générateur évite de répéter immédiatement la même gamme.
+
+
+## Extension accords — 12/12/2026
+
+Le filtre Nombre de sons (main droite) propose 3 et 4 sons, cumulables. Majeur/mineur restent à 3 sons. Maj7, min7, 7 et m7b5 existent à 3 et 4 sons; le 3e renversement n'est disponible que si une combinaison à 4 sons est sélectionnée. Le générateur conserve les 17 graphies, le tempo, les changements au tour suivant et les 3 secondes de réponse. Le catalogue runtime est `js/chord_catalog.js`. Les 102 anciens PNG sont conservés, et le workflow `chord-assets.yml` génère 476 nouveaux PNG `<tonique>-<qualité>-<3|4>-<position>.png` avec le renderer canonique. Les règles de couleurs sont dans la section 7 de la documentation palette.

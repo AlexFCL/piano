@@ -85,3 +85,17 @@ Les deux couleurs doivent toujours être résolues depuis le JSON canonique ; au
 Le rendu reste déterministe, dérivé du template officiel 711×254, avec placement au plus près du centre permis par les deux octaves du template.
 
 La règle visuelle des **accords min7** n'est pas encore spécifiée dans cette version : ne pas l'inventer.
+
+
+## 7. Voicings main droite — décision du 12/12/2026
+
+Cette section complète et remplace les limitations de la section 6. La basse est indépendante : elle n'est pas dessinée dans le clavier de réponse. Les exemples ci-dessous sont transposés aux 17 graphies déjà disponibles.
+
+| Famille affichée | 3 sons | 4 sons | Couleur de la triade supérieure |
+|---|---|---|---|
+| Cmaj7 | E G B | C E G B | E mineur |
+| Cmin7 | Eb G Bb | C Eb G Bb | Eb majeur |
+| C7 | E G Bb | Bb D E G | neutral, gris commun |
+| Cm7b5 | Eb Gb Bb | C Eb Gb Bb | Eb mineur |
+
+Le C7 à quatre sons est volontairement un C9 avec basse C (E naturel, pas Eb), mais la consigne affiche C7. Son ordre de départ est Bb D E G. Les autres voicings à quatre sons ajoutent la fondamentale, de couleur base de la tonique. La variante neutral a été ajoutée au JSON canonique, identique pour toutes les familles. Les renversements sont des rotations ascendantes de la main droite, 3 ou 4 positions selon la taille; la basse reste la fondamentale. La note théorique et le slot physique restent séparés.

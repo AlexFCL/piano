@@ -161,14 +161,42 @@ def triad_labels(root: str, quality: str) -> list[str]:
     raise ValueError(f"Qualité inconnue: {quality}")
 
 
+# Each tuple is (diatonic steps, semitones), in the pedagogical base order.
+SEVENTH_VOICINGS = {
+    "maj7": {3: ((2, 4), (4, 7), (6, 11)), 4: ((0, 0), (2, 4), (4, 7), (6, 11))},
+    "min7": {3: ((2, 3), (4, 7), (6, 10)), 4: ((0, 0), (2, 3), (4, 7), (6, 10))},
+    "7": {3: ((2, 4), (4, 7), (6, 10)), 4: ((6, 10), (1, 2), (2, 4), (4, 7))},
+    "m7b5": {3: ((2, 3), (4, 6), (6, 10)), 4: ((0, 0), (2, 3), (4, 6), (6, 10))},
+}
+SEVENTH_QUALITIES = tuple(SEVENTH_VOICINGS)
+
+
+def chord_labels(root: str, quality: str, voices: int) -> list[str]:
+    if quality in ("major", "minor") and voices == 3:
+        return triad_labels(root, quality)
+    if quality not in SEVENTH_VOICINGS or voices not in SEVENTH_VOICINGS[quality]:
+        raise ValueError(f"Combinaison inconnue: {quality}, {voices} sons")
+    return [_spell_interval(root, steps, semitones)
+            for steps, semitones in SEVENTH_VOICINGS[quality][voices]]
+
+
+def chord_note_colors(colors: dict, root: str, quality: str, labels: list[str]) -> dict[str, str]:
+    if quality in ("major", "minor"):
+        return {label: colors[root][quality] for label in labels}
+    if quality == "7":
+        return {label: colors[root]["neutral"] for label in labels}
+    offset = 4 if quality == "maj7" else 3
+    mode = "major" if quality == "min7" else "minor"
+    upper_pc = (note_to_pc(root) + offset) % 12
+    upper_root = next(alias for alias in ROOT_ORDER if note_to_pc(alias) == upper_pc)
+    return {label: colors[root]["base"] if label == root else colors[upper_root][mode]
+            for label in labels}
+
+
 def _ordered_for_inversion(labels: list[str], inversion: int) -> list[str]:
-    if inversion == 0:
-        return labels
-    if inversion == 1:
-        return [labels[1], labels[2], labels[0]]
-    if inversion == 2:
-        return [labels[2], labels[0], labels[1]]
-    raise ValueError(f"Renversement inconnu: {inversion}")
+    if not 0 <= inversion < len(labels):
+        raise ValueError(f"Renversement inconnu: {inversion}")
+    return labels[inversion:] + labels[:inversion]
 
 
 def choose_slots(labels: list[str], inversion: int) -> list[str]:
@@ -183,7 +211,7 @@ def choose_slots(labels: list[str], inversion: int) -> list[str]:
                 pitch += 12
             pitches.append(pitch)
         if min(pitches) >= 0 and max(pitches) <= 23:
-            candidates.append((abs(sum(pitches) / 3 - 14.5), pitches))
+            candidates.append((abs(sum(pitches) / len(pitches) - 14.5), pitches))
     if not candidates:
         raise ValueError(f"Aucun voicing sur deux octaves pour {labels}, inversion {inversion}")
     candidates.sort(key=lambda item: item[0])
@@ -229,7 +257,7 @@ def _draw_centered_text(draw, text, center_x, visible_bottom, font) -> None:
 
 
 def render_chord(template_path: Path, colors_path: Path, root: str, quality: str, inversion: int,
-                 output_path: Path, font_path: Path | None = None) -> dict:
+                 output_path: Path, font_path: Path | None = None, voices: int = 3) -> dict:
     verify_template_file(template_path)
     template = Image.open(template_path).convert("RGB")
     geom = detect_geometry(template)
@@ -237,18 +265,24 @@ def render_chord(template_path: Path, colors_path: Path, root: str, quality: str
     if root not in colors:
         raise ValueError(f"Tonique absente de la palette: {root}")
 
-    labels = triad_labels(root, quality)
+    labels = chord_labels(root, quality, voices)
     slots = choose_slots(labels, inversion)
     ordered_labels = _ordered_for_inversion(labels, inversion)
     label_by_slot = dict(zip(slots, ordered_labels))
-    fill_hex = colors[root][quality]
-    fill = hex_to_rgb(fill_hex)
+    if quality in ("major", "minor"):
+        fill_hex = colors[root][quality]
+    else:
+        fill_hex = None
+    note_colors = chord_note_colors(colors, root, quality, labels)
+    if fill_hex is None and len(set(note_colors.values())) == 1:
+        fill_hex = next(iter(note_colors.values()))
+    fill_by_slot = {slot: hex_to_rgb(note_colors[label]) for slot, label in label_by_slot.items()}
 
     image = template.copy()
     draw = ImageDraw.Draw(image)
     for slot in slots:
         if slot in geom.white_boxes:
-            draw.rectangle(geom.white_boxes[slot], fill=fill)
+            draw.rectangle(geom.white_boxes[slot], fill=fill_by_slot[slot])
 
     for slot, (x1, y1, x2, y2) in geom.black_boxes.items():
         image.paste(template.crop((x1, y1, x2 + 1, y2 + 1)), (x1, y1))
@@ -257,7 +291,7 @@ def render_chord(template_path: Path, colors_path: Path, root: str, quality: str
     for slot in slots:
         if slot in geom.black_boxes:
             x1, y1, x2, y2 = geom.black_boxes[slot]
-            draw.rectangle((x1 + 3, y1 + 1, x2 - 3, y2 - 2), fill=fill)
+            draw.rectangle((x1 + 3, y1 + 1, x2 - 3, y2 - 2), fill=fill_by_slot[slot])
 
     font_path = Path(font_path) if font_path else find_roboto_condensed_bold()
     white_font = ImageFont.truetype(str(font_path), 24)
@@ -278,6 +312,8 @@ def render_chord(template_path: Path, colors_path: Path, root: str, quality: str
         "quality": quality,
         "inversion": inversion,
         "color": fill_hex,
+        "voices": voices,
+        "colors_by_slot": {slot: note_colors[label] for slot, label in label_by_slot.items()},
         "family": colors[root]["family"],
         "labels": ordered_labels,
         "active_slots": slots,
@@ -290,14 +326,15 @@ def render_chord(template_path: Path, colors_path: Path, root: str, quality: str
 def main() -> None:
     parser = argparse.ArgumentParser(description="Renderer déterministe des accords piano")
     parser.add_argument("root", choices=ROOT_ORDER)
-    parser.add_argument("quality", choices=("major", "minor"))
-    parser.add_argument("inversion", type=int, choices=(0, 1, 2))
+    parser.add_argument("quality", choices=("major", "minor", *SEVENTH_QUALITIES))
+    parser.add_argument("inversion", type=int, choices=(0, 1, 2, 3))
+    parser.add_argument("--voices", type=int, choices=(3, 4), default=3)
     parser.add_argument("--template", type=Path, default=Path(__file__).with_name("official_template.png"))
     parser.add_argument("--colors", type=Path, default=Path(__file__).parents[1] / ".." / "data" / "music-theory" / "tonality-colors.json")
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("output") / "chord.png")
     parser.add_argument("--font", type=Path, default=None)
     args = parser.parse_args()
-    report = render_chord(args.template, args.colors.resolve(), args.root, args.quality, args.inversion, args.output, args.font)
+    report = render_chord(args.template, args.colors.resolve(), args.root, args.quality, args.inversion, args.output, args.font, args.voices)
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
