@@ -1,0 +1,156 @@
+/* Shared visual layer for the exercise pages */
+:root {
+    --bg: #f8f7f5;
+    --text: #241e28;
+    --muted: #625e68;
+    --red: #922044;
+    --red-dark: #68132f;
+    --red-soft-a: #f9edf0;
+    --red-soft-b: #fff8f8;
+    --line: #e4dfe0;
+    --line-strong: #d6ced1;
+    --shadow: 0 3px 8px #31142805, 0 12px 26px #31142805;
+}
+
+body { background: var(--bg); }
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-weight: 800;
+}
+.brand::before {
+    content: "";
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 6h14v12H5z M10 6v12m4-12v12 M9 6v6h2V6m2 0v6h2V6'/%3E%3C/svg%3E") center/30px no-repeat;
+}
+.app-header, .home-header, .library-header {
+    min-height: 74px;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-block: 14px;
+}
+.header-link, .back-link { background: white; font-weight: 700; }
+.eyebrow, .card-kicker, .filter-label { font-weight: 700; letter-spacing: .11em; }
+:is(.page-intro, .training-heading, .library-intro) h1 { line-height: 1.1; }
+.instruction-card, .menu-card, .quiz-card, .scale-card, .exercise-card,
+.filter-panel, .scale-stage, .chord-stage {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+.question-card, .scale-question { background: #fcf4f5; border-color: #efdee4; }
+.filter-button, .scale-tab:not(:disabled) {
+    background: #f3f2f4;
+    border-color: #e5e3e7;
+    color: #46414b;
+    font-weight: 700;
+}
+.filter-button:enabled:hover, .scale-tab:enabled:hover {
+    background: var(--red-soft-a);
+    color: var(--red-dark);
+    border-color: #cf93a5;
+}
+.filter-button.is-active:enabled, .scale-tab.is-active:enabled,
+.primary-button, .training-link {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+    box-shadow: 0 2px 4px #68132f18;
+}
+.filter-button.is-active:enabled:hover, .scale-tab.is-active:enabled:hover,
+.primary-button:hover, .training-link:hover { background: var(--red-dark); }
+.scale-tab:disabled { opacity: 1; background: #eeecec; color: #696570; }
+a:focus-visible, button:enabled:focus-visible, .scale-tab:enabled:focus-visible {
+    outline: 3px solid #126c83;
+    outline-offset: 3px;
+}
+
+/* Home */
+.home-shell { padding-bottom: 36px; }
+.home-intro {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    max-width: none;
+    text-align: left;
+    margin: 28px 0 24px;
+    padding: clamp(30px, 4vw, 52px);
+    border-radius: 22px;
+    background: linear-gradient(110deg, #481329, #8b2142 70%, #b83d57);
+    color: white;
+}
+.home-intro::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 43%;
+    aspect-ratio: 7/4;
+    right: -9%;
+    top: 0;
+    transform: rotate(-24deg);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 240'%3E%3Crect x='0' y='-5' width='40' height='240' rx='5' fill='%23fff6ed'/%3E%3Crect x='42' y='-5' width='40' height='240' rx='5' fill='%23fff6ed'/%3E%3Crect x='84' y='-5' width='40' height='240' rx='5' fill='%23fff6ed'/%3E%3Crect x='126' y='-5' width='40' height='240' rx='5' fill='%23fff6ed'/%3E%3Crect x='168' y='-5' width='40' height='240' rx='5' fill='%23ef9e89'/%3E%3Crect x='210' y='-5' width='40' height='240' rx='5' fill='%23fff6ed'/%3E%3Crect x='252' y='-5' width='40' height='240' rx='5' fill='%23fff6ed'/%3E%3Crect x='294' y='-5' width='40' height='240' rx='5' fill='%23fff6ed'/%3E%3Crect x='336' y='-5' width='40' height='240' rx='5' fill='%23fff6ed'/%3E%3Crect x='378' y='-5' width='40' height='240' rx='5' fill='%23fff6ed'/%3E%3Crect x='29' y='-5' width='24' height='146' rx='4' fill='%232c1a28'/%3E%3Crect x='71' y='-5' width='24' height='146' rx='4' fill='%232c1a28'/%3E%3Crect x='155' y='-5' width='24' height='146' rx='4' fill='%232c1a28'/%3E%3Crect x='197' y='-5' width='24' height='146' rx='4' fill='%232c1a28'/%3E%3Crect x='239' y='-5' width='24' height='146' rx='4' fill='%232c1a28'/%3E%3Crect x='323' y='-5' width='24' height='146' rx='4' fill='%232c1a28'/%3E%3Crect x='365' y='-5' width='24' height='146' rx='4' fill='%232c1a28'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.home-intro .eyebrow { color: #ffc9b8; margin-bottom: 14px; }
+.home-intro h1 { font-size: clamp(2rem, 4.4vw, 3.35rem); line-height: 1.08; }
+.home-intro p:last-child { color: #f8e6eb; margin: 14px 0 0; max-width: min(57%, 44ch); font-size: 1rem; }
+.exercise-grid { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 16px; }
+.exercise-card {
+    grid-column: span 2;
+    grid-template-columns: 1fr auto;
+    align-content: start;
+    gap: 16px;
+    padding: 24px;
+}
+.exercise-card:nth-child(-n+2) { grid-column: span 3; }
+.exercise-copy { grid-row: 2; grid-column: 1/-1; }
+.exercise-copy strong { font-size: 1.25rem; }
+.exercise-copy span { color: var(--muted); font-size: .94rem; line-height: 1.5; }
+.exercise-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    color: var(--red);
+    background: var(--red-soft-a);
+}
+.exercise-arrow { font-weight: 600; font-size: 1.45rem; }
+.exercise-card:hover, .exercise-card:focus-visible, .menu-card:hover {
+    border-color: #cc93a6;
+    box-shadow: 0 8px 20px #4813290e;
+}
+.exercise-card[href="chords.html"] .exercise-icon { font-size: 0; --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d2445' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 5h18v14H3z M9 12v7m6-7v7 M8 5v7h2V5m4 0v7h2V5'/%3E%3C/svg%3E"); }
+.exercise-card[href="scale_library.html"] .exercise-icon { font-size: 0; --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d2445' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 19h4v-5h5V9h5V4h4 M4 8l5-5M4 3h5v5'/%3E%3C/svg%3E"); }
+.exercise-card[href="theory.html"] .exercise-icon { font-size: 0; --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d2445' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14 M5 9l4 1m6 0 4-1'/%3E%3C/svg%3E"); }
+.exercise-card[href="category.html?category=rythme"] .exercise-icon { font-size: 0; --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d2445' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 21 9 3h6l4 18z M7 16h10 M12 16l8-12 M15 8l4 3'/%3E%3C/svg%3E"); }
+.exercise-card[href="category.html?category=basse"] .exercise-icon { font-size: 0; --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d2445' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 6h18M3 10h18M3 14h18M3 18h18M7 4v16m10-16v16 M12 9a1 1 0 1 0 .01 0M12 17a1 1 0 1 0 .01 0'/%3E%3C/svg%3E"); }
+.exercise-card[href] .exercise-icon {
+    background-image: var(--symbol);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 28px;
+}
+
+
+@media (max-width: 760px) {
+    .header-actions { flex-wrap: wrap; }
+    .filter-button { padding-inline: 5px; overflow-wrap: anywhere; }
+    .home-intro { margin: 16px 0; padding: 24px; }
+    .home-intro::after { display: none; }
+    .home-intro p:last-child { max-width: none; font-size: .92rem; }
+    .exercise-grid { grid-template-columns: 1fr; gap: 10px; }
+    .exercise-grid .exercise-card {
+        grid-column: 1;
+        grid-template-columns: auto minmax(0,1fr) auto;
+        padding: 16px;
+        min-height: 0;
+        gap: 12px;
+    }
+    .exercise-copy { grid-area: auto; gap: 4px; }
+    .exercise-copy strong { font-size: 1.08rem; }
+    .exercise-copy span { font-size: .875rem; }
+    .exercise-icon { width: 40px; height: 40px; }
+}
