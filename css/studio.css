@@ -154,3 +154,61 @@ a:focus-visible, button:enabled:focus-visible, .scale-tab:enabled:focus-visible 
     .exercise-copy span { font-size: .875rem; }
     .exercise-icon { width: 40px; height: 40px; }
 }
+
+/* Training: keep the prompt close to the controls. */
+.training-layout { padding-block: 22px 32px; }
+.training-layout .filter-panel { gap: 14px 18px; margin-bottom: 14px; }
+.training-layout .filter-buttons { gap: 7px; }
+.training-layout .filter-label {
+    text-transform: none;
+    font-size: .82rem;
+    letter-spacing: 0;
+    line-height: 1.35;
+    margin-bottom: 7px;
+}
+.training-layout .filter-button {
+    padding: 8px 6px;
+    min-height: 44px;
+    font-variant-numeric: tabular-nums;
+}
+.training-layout .time-input { border-radius: 10px; font-variant-numeric: tabular-nums; }
+.training-layout :is(.chord-stage, .scale-stage) { padding: 16px; min-height: 0; }
+.training-layout .question-card { min-height: 120px; padding: 16px; }
+.training-layout .answer-zone { padding: 16px 0 0; min-height: 270px; }
+.training-layout :is(.scale-name, .random-value) { line-height: 1.12; overflow-wrap: anywhere; }
+.training-layout .phase-label { margin-top: 8px; }
+
+@media (min-width: 641px) {
+    .training-heading { flex-direction: row; align-items: center; gap: 12px; }
+    .training-heading .time-control { width: auto; }
+    .filter-panel:has(.filter-group--voices) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        align-items: end;
+    }
+    .filter-panel .filter-group--voices { grid-column: auto; }
+    .filter-panel .filter-group--wide,
+    .filter-panel .controls-hint { grid-column: 1 / -1; }
+    .filter-group--qualities .filter-buttons { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .filter-buttons--positions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .filter-buttons--roots { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+    .training-page .filter-buttons--roots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .training-page .filter-group--roots { margin-top: 14px; }
+}
+@media (max-width: 640px) {
+    .training-heading { gap: 12px; }
+    .filter-group--qualities .filter-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .training-layout :is(.chord-stage, .scale-stage) { padding: 10px; }
+    .training-layout .question-card { grid-template-columns: minmax(0, 1fr); padding: 14px 8px; }
+    .question-card :is(.treble-clef, .question-balance) { display: none; }
+    .training-layout .answer-zone { min-height: clamp(150px, 46vw, 260px); }
+    .answer-zone :is(#chord-image, #scale-image) { width: 100%; }
+}
+@media (min-width: 470px) and (max-width: 640px) {
+    .filter-buttons--roots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .training-page .filter-buttons--roots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (min-width: 641px) and (max-width: 719px) {
+    .filter-panel:has(.filter-group--voices) .filter-buttons--roots {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
