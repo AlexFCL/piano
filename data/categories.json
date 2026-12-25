@@ -1,39 +1,25 @@
 [
   {
-    "id": "accords",
-    "title": "Accords",
-    "description": "Reconnaître et jouer les accords proposés.",
-    "icon": "♬",
-    "href": "chords.html"
+    "id": "basse",
+    "title": "Basse",
+    "description": "Cartographie le manche, improvise et prépare tes jams.",
+    "icon": "♪",
+    "href": "bass.html",
+    "exerciseFile": "data/exercises/basse-menu.json"
   },
   {
-    "id": "gammes",
-    "title": "Gammes",
-    "description": "Consulter les gammes ou lancer l’entraînement aléatoire.",
-    "icon": "♩",
-    "href": "scale_library.html"
+    "id": "piano",
+    "title": "Piano",
+    "description": "Travaille les accords et les gammes au clavier.",
+    "icon": "♬",
+    "href": "category.html?category=piano",
+    "exerciseFile": "data/exercises/piano.json"
   },
   {
     "id": "theorie",
-    "title": "Théorie musicale",
-    "description": "Retrouver les notes des gammes.",
+    "title": "Théorie",
+    "description": "Retrouve les notes d’une gamme sans instrument.",
     "icon": "𝄞",
     "href": "theory.html"
-  },
-  {
-    "id": "rythme",
-    "title": "Rythme",
-    "description": "Placement, lecture rythmique et précision.",
-    "icon": "♫",
-    "href": "category.html?category=rythme",
-    "exerciseFile": "data/exercises/rythme.json"
-  },
-  {
-    "id": "basse",
-    "title": "Basse",
-    "description": "Technique, grooves et endurance.",
-    "icon": "♪",
-    "href": "category.html?category=basse",
-    "exerciseFile": "data/exercises/basse.json"
   }
 ]

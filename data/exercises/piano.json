@@ -1,0 +1,20 @@
+[
+  {
+    "group": "Accords",
+    "title": "Générateur d’accords",
+    "description": "Joue des accords de trois ou quatre sons, en position fondamentale ou renversée.",
+    "href": "chords.html"
+  },
+  {
+    "group": "Gammes",
+    "title": "Bibliothèque des gammes",
+    "description": "Consulte les gammes majeures et mineures naturelles sur le clavier.",
+    "href": "scale_library.html"
+  },
+  {
+    "group": "Gammes",
+    "title": "Générateur de gammes",
+    "description": "Joue une gamme tirée au hasard avant l’affichage de la réponse.",
+    "href": "scale_training.html"
+  }
+]

@@ -1,0 +1,5 @@
+[
+  {"id":"song:001","artist":"Stevie Wonder","title":"Superstition","jam":10,"styles":["Funk","Soul"],"acoustic":false,"difficulty":"Difficile"},
+  {"id":"song:002","artist":"Amy Winehouse","title":"You Know I'm No Good","jam":7,"styles":["Soul","R&B"],"acoustic":true,"difficulty":"Moyen"},
+  {"id":"song:003","artist":"Ben E. King","title":"Stand By Me","jam":3,"styles":["Soul","Pop"],"acoustic":true,"difficulty":"Facile"}
+]

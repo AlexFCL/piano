@@ -98,15 +98,14 @@ a:focus-visible, button:enabled:focus-visible, .scale-tab:enabled:focus-visible 
 .home-intro .eyebrow { color: #ffc9b8; margin-bottom: 14px; }
 .home-intro h1 { font-size: clamp(2rem, 4.4vw, 3.35rem); line-height: 1.08; }
 .home-intro p:last-child { color: #f8e6eb; margin: 14px 0 0; max-width: min(57%, 44ch); font-size: 1rem; }
-.exercise-grid { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 16px; }
+.exercise-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
 .exercise-card {
-    grid-column: span 2;
+    grid-column: auto;
     grid-template-columns: 1fr auto;
     align-content: start;
     gap: 16px;
     padding: 24px;
 }
-.exercise-card:nth-child(-n+2) { grid-column: span 3; }
 .exercise-copy { grid-row: 2; grid-column: 1/-1; }
 .exercise-copy strong { font-size: 1.25rem; }
 .exercise-copy span { color: var(--muted); font-size: .94rem; line-height: 1.5; }
@@ -122,11 +121,9 @@ a:focus-visible, button:enabled:focus-visible, .scale-tab:enabled:focus-visible 
     border-color: #cc93a6;
     box-shadow: 0 8px 20px #4813290e;
 }
-.exercise-card[href="chords.html"] .exercise-icon { font-size: 0; --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d2445' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 5h18v14H3z M9 12v7m6-7v7 M8 5v7h2V5m4 0v7h2V5'/%3E%3C/svg%3E"); }
-.exercise-card[href="scale_library.html"] .exercise-icon { font-size: 0; --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d2445' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 19h4v-5h5V9h5V4h4 M4 8l5-5M4 3h5v5'/%3E%3C/svg%3E"); }
+.exercise-card[href="category.html?category=piano"] .exercise-icon { font-size: 0; --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d2445' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 5h18v14H3z M9 12v7m6-7v7 M8 5v7h2V5m4 0v7h2V5'/%3E%3C/svg%3E"); }
 .exercise-card[href="theory.html"] .exercise-icon { font-size: 0; --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d2445' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14 M5 9l4 1m6 0 4-1'/%3E%3C/svg%3E"); }
-.exercise-card[href="category.html?category=rythme"] .exercise-icon { font-size: 0; --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d2445' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 21 9 3h6l4 18z M7 16h10 M12 16l8-12 M15 8l4 3'/%3E%3C/svg%3E"); }
-.exercise-card[href="category.html?category=basse"] .exercise-icon { font-size: 0; --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d2445' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 6h18M3 10h18M3 14h18M3 18h18M7 4v16m10-16v16 M12 9a1 1 0 1 0 .01 0M12 17a1 1 0 1 0 .01 0'/%3E%3C/svg%3E"); }
+.exercise-card[href="bass.html"] .exercise-icon { font-size: 0; --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d2445' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 6h18M3 10h18M3 14h18M3 18h18M7 4v16m10-16v16 M12 9a1 1 0 1 0 .01 0M12 17a1 1 0 1 0 .01 0'/%3E%3C/svg%3E"); }
 .exercise-card[href] .exercise-icon {
     background-image: var(--symbol);
     background-repeat: no-repeat;
@@ -212,3 +209,40 @@ a:focus-visible, button:enabled:focus-visible, .scale-tab:enabled:focus-visible 
         grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 }
+
+#exercise-list .group-heading {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: -.025em;
+}
+#exercise-list .group-heading:not(:first-child) { margin-top: 12px; }
+.menu-card h3 { margin: 0; font-size: 1.15rem; letter-spacing: -.025em; }
+#exercise-list .instruction-card { grid-column: 1 / -1; }
+
+/* Studio · shared shell. Keep existing printed keyboard diagrams on white. */
+:root {
+    color-scheme: dark;
+    --bg:#101013; --text:#fffcf8; --muted:#bcb8c0;
+    --red:#ffae70; --red-dark:#ffc08f; --red-soft-a:#382920; --red-soft-b:#241e1b;
+    --paper:#1c1c20; --line:#39383f; --line-strong:#524e52; --shadow:none;
+    --neutral:#29292f; --neutral-text:#dedde3;
+    --danger-bg:#411f29; --danger:#ffadb5; --success-bg:#15372c; --success:#91ebc0;
+}
+.brand::before {
+    background: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 32' stroke='%23ffac69' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cpath d='M3 13v6M9 8v16M15 2v28M21 7v18M27 11v10M33 14v4'/%3E%3C/svg%3E");
+}
+.home-intro {background:linear-gradient(112deg,#302320,#171519);border:1px solid #554236}
+.home-intro .eyebrow {color:var(--red)}
+.home-intro p:last-child {color:var(--text)}
+.instruction-card,.menu-card,.quiz-card,.scale-card,.exercise-card,.filter-panel,.scale-stage,
+.chord-stage,.header-link,.back-link,.time-input,.duration-pill,.secondary-button,.note-input {
+    background:var(--paper);border-color:var(--line)
+}
+.back-link,.time-input input,.filter-button,.scale-tab:not(:disabled) {color:var(--text)}
+.filter-button,.scale-tab:not(:disabled),.question-card,.scale-question {background:var(--neutral);border-color:var(--line)}
+.filter-button.is-active:enabled,.scale-tab.is-active:enabled,.primary-button,.training-link {color:#20150f}
+.instruction-card p:not(.card-kicker),.menu-card p:not(.card-kicker){color:var(--muted)}
+.exercise-card:hover,.menu-card:hover {background:#302620;border-color:var(--red)}
+.exercise-icon {background-color:#ffe2cc}
+#chord-image,#scale-image,.scale-card__image-wrap {background:white;border-radius:10px}

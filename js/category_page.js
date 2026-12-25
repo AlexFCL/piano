@@ -1,3 +1,4 @@
+if (new URLSearchParams(location.search).get("category") === "basse") location.replace("bass.html");
 const params = new URLSearchParams(window.location.search);
 const category = params.get("category");
 
@@ -16,8 +17,6 @@ try {
     document.title = `Exercices — ${current.title}`;
     document.getElementById("category-title").textContent = current.title;
     document.getElementById("category-description").textContent = current.description;
-    document.getElementById("category-eyebrow").textContent = `${current.title} · entraînement`;
-
     const response = await fetch(current.exerciseFile);
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
@@ -25,14 +24,30 @@ try {
 
     const exercises = await response.json();
 
-    document.getElementById("exercise-list").innerHTML = exercises.map(exercise => `
-      <article class="instruction-card">
-        <p class="card-kicker">Exercice</p>
-        <h2>${exercise.title}</h2>
-        <p>${exercise.description}</p>
-        ${exercise.duration ? `<span class="duration-pill">${exercise.duration}</span>` : ""}
-      </article>
-    `).join("");
+    const list = document.getElementById("exercise-list");
+    if (!exercises.length) {
+      list.innerHTML = '<article class="instruction-card"><h2>En construction</h2><p>Les premiers exercices de basse apparaîtront ici.</p></article>';
+      document.getElementById("category-description").hidden = true;
+    }
+
+    let previousGroup;
+    for (const exercise of exercises) {
+      if (exercise.group !== previousGroup) {
+        const heading = document.createElement("h2");
+        heading.className = "group-heading";
+        heading.textContent = exercise.group;
+        list.append(heading);
+        previousGroup = exercise.group;
+      }
+
+      const card = document.createElement("a");
+      card.className = "menu-card";
+      card.href = exercise.href;
+      card.innerHTML = '<div><h3></h3><p></p></div><span aria-hidden="true">→</span>';
+      card.querySelector("h3").textContent = exercise.title;
+      card.querySelector("p").textContent = exercise.description;
+      list.append(card);
+    }
   }
 } catch (error) {
   console.error("Impossible de charger la catégorie :", error);

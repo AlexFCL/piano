@@ -1,0 +1,5 @@
+[
+  {"id":"track:01","title":"Vamp en mi mineur","style":"Funk","key":"Em","bpm":96,"grid":["Em7","Em7","A7","A7"],"youtube":"","mp3":""},
+  {"id":"track:02","title":"Cadence en do","style":"Jazz","key":"C","bpm":115,"grid":["Dm7","G7","Cmaj7","Cmaj7"],"youtube":"","mp3":""},
+  {"id":"track:03","title":"Boucle en la mineur","style":"Soul","key":"Am","bpm":78,"grid":["Am7","Dm7","Em7","Am7"],"youtube":"","mp3":""}
+]
