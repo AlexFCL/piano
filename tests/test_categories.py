@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlparse
 ROOT = Path(__file__).resolve().parents[1]
 CATEGORIES_PATH = ROOT / "data" / "categories.json"
 
-EXPECTED_ORDER = ["accords", "gammes", "theorie", "rythme", "basse"]
+EXPECTED_ORDER = ["basse", "piano", "theorie"]
 
 
 class CategoryMetadataTests(unittest.TestCase):
@@ -35,16 +35,31 @@ class CategoryMetadataTests(unittest.TestCase):
                 missing.append(target)
         self.assertEqual(missing, [])
 
+    def test_studio_routes_and_catalogues(self):
+        routes = {item["id"]: item["href"] for item in self.categories}
+        self.assertEqual(routes["basse"], "bass.html")
+        self.assertEqual(routes["theorie"], "theory.html")
+        for path in ("bass/repertoire.json", "bass/backings.json", "bass/exercices.json",
+                     "data/exercises/theorie.json"):
+            self.assertIsInstance(json.loads((ROOT / path).read_text(encoding="utf-8")), list)
+        for asset in ("style.css", "catalog.js", "core.js", "studio.js", "app.js", "studio.webp"):
+            self.assertTrue((ROOT / "bass" / asset).is_file(), asset)
+
     def test_generic_categories_match_their_query_and_exercise_file(self):
-        generic = [item for item in self.categories if item.get("exerciseFile")]
-        self.assertEqual({item["id"] for item in generic}, {"rythme", "basse"})
+        generic = [item for item in self.categories if urlparse(item["href"]).path == "category.html"]
+        self.assertEqual({item["id"] for item in generic}, {"piano"})
 
         for item in generic:
             parsed = urlparse(item["href"])
             query = parse_qs(parsed.query)
             self.assertEqual(parsed.path, "category.html")
             self.assertEqual(query.get("category"), [item["id"]])
-            self.assertTrue((ROOT / item["exerciseFile"]).is_file(), item["exerciseFile"])
+            self.assertEqual(item["exerciseFile"], "data/exercises/piano.json")
+            exercises = json.loads((ROOT / item["exerciseFile"]).read_text(encoding="utf-8"))
+            self.assertEqual([x["href"] for x in exercises],
+                             ["chords.html", "scale_library.html", "scale_training.html"])
+            for exercise in exercises:
+                self.assertTrue((ROOT / exercise["href"]).is_file(), exercise["href"])
 
 
 if __name__ == "__main__":
