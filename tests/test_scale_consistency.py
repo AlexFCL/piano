@@ -11,7 +11,11 @@ LIBRARY_JS = ROOT / "js" / "scale_library.js"
 THEORY_SCALES = ROOT / "data" / "music-theory" / "scales.json"
 SCALE_IMAGES = ROOT / "images" / "Scales"
 
-JS_SCALE_ENTRY = re.compile(
+TRAINING_ENTRY = re.compile(
+    r"\{\s*root:\s*'([^']+)'\s*,\s*type:\s*'([^']+)'\s*,\s*"
+    r"label:\s*'([^']+)'\s*,\s*image:\s*'([^']+)'\s*\}"
+)
+LIBRARY_ENTRY = re.compile(
     r"\{\s*label:\s*'([^']+)'\s*,\s*image:\s*'([^']+)'\s*\}"
 )
 
@@ -38,11 +42,6 @@ FRENCH_NOTE_NAMES = {
 
 def load_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-def load_js_scale_entries(path):
-    text = path.read_text(encoding="utf-8")
-    return JS_SCALE_ENTRY.findall(text)
 
 
 def canonical_training_name(label):
@@ -72,8 +71,8 @@ class ScaleSourceConsistencyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.renderer = load_json(RENDERER_SCALES)
-        cls.training_entries = load_js_scale_entries(TRAINING_JS)
-        cls.library_entries = load_js_scale_entries(LIBRARY_JS)
+        cls.training_entries = TRAINING_ENTRY.findall(TRAINING_JS.read_text(encoding="utf-8"))
+        cls.library_entries = LIBRARY_ENTRY.findall(LIBRARY_JS.read_text(encoding="utf-8"))
         cls.theory = load_json(THEORY_SCALES)
 
     def test_renderer_contract_is_12_major_plus_12_natural_minor(self):
@@ -101,15 +100,19 @@ class ScaleSourceConsistencyTests(unittest.TestCase):
     def test_training_mapping_matches_renderer_names_and_filenames(self):
         self.assertEqual(len(self.training_entries), 24)
 
-        labels = [label for label, _ in self.training_entries]
-        images = [image for _, image in self.training_entries]
+        labels = [label for _, _, label, _ in self.training_entries]
+        images = [image for _, _, _, image in self.training_entries]
         self.assertEqual(len(set(labels)), 24, "Libellé dupliqué dans js/scales_script.js")
         self.assertEqual(len(set(images)), 24, "PNG dupliqué dans js/scales_script.js")
 
-        actual = {
-            canonical_training_name(label): image
-            for label, image in self.training_entries
-        }
+        actual = {}
+        for root, scale_type, label, image in self.training_entries:
+            name = canonical_training_name(label)
+            expected_root, family = split_renderer_name(name)
+            with self.subTest(label=label):
+                self.assertEqual(root, expected_root)
+                self.assertEqual(scale_type, "major" if family == "major" else "minor")
+            actual[name] = image
         expected = {
             name: f"images/Scales/{cfg['filename']}"
             for name, cfg in self.renderer.items()

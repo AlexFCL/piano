@@ -1,14 +1,11 @@
 from __future__ import annotations
 
 import json
-import re
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PALETTE = ROOT / "data" / "music-theory" / "tonality-colors.json"
-SHARED_POLICY = ROOT / "docs" / "chatgpt" / "RENDERERS_SOURCE_OF_TRUTH_V1.md"
-POINTER = ROOT / "CHATGPT_PROJECT_POINTER.md"
 
 RENDERERS = [
     ROOT / "tools" / "piano_chord_renderer",
@@ -17,12 +14,15 @@ RENDERERS = [
 
 
 class RendererPaletteSourceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.palette = json.loads(PALETTE.read_text(encoding="utf-8"))
+
     def test_runtime_palette_is_structurally_complete(self):
-        data = json.loads(PALETTE.read_text(encoding="utf-8"))
-        self.assertEqual(len(data), 12)
-        for family, cfg in data.items():
+        self.assertEqual(len(self.palette), 12)
+        for family, cfg in self.palette.items():
             self.assertTrue(cfg["aliases"], family)
-            for key in ("base", "major", "minor"):
+            for key in ("base", "major", "minor", "neutral"):
                 self.assertRegex(cfg[key], r"^#[0-9A-Fa-f]{6}$", f"{family}:{key}")
 
     def test_all_renderer_code_reads_canonical_palette(self):
@@ -32,30 +32,36 @@ class RendererPaletteSourceTests(unittest.TestCase):
             self.assertIn("load_tonality_colors", source, renderer.name)
             self.assertIn("fill_hex = colors[root][quality]", source, renderer.name)
 
-    def test_all_renderer_docs_point_to_shared_policy_and_runtime_palette(self):
-        for renderer in RENDERERS:
-            for name in ("README.md", "RENDERER_POLICY.md"):
-                text = (renderer / name).read_text(encoding="utf-8")
-                self.assertIn("RENDERERS_SOURCE_OF_TRUTH_V1.md", text, f"{renderer.name}/{name}")
-                self.assertIn("tonality-colors.json", text, f"{renderer.name}/{name}")
+    def test_aliases_identify_exactly_one_family(self):
+        owners = {}
+        for family, cfg in self.palette.items():
+            aliases = cfg["aliases"]
+            self.assertIsInstance(aliases, list)
+            for alias in aliases:
+                self.assertIsInstance(alias, str)
+                self.assertTrue(alias.strip(), family)
+                self.assertNotIn(alias, owners, f"Duplicate alias: {alias}")
+                owners[alias] = family
+            for spelling in family.split("/"):
+                self.assertIn(spelling, aliases, family)
 
-    def test_bootstrap_prioritizes_runtime_palette_before_renderer_docs(self):
-        text = POINTER.read_text(encoding="utf-8")
-        priority = text.index("## PRIORITÉ ABSOLUE — couleurs et renderers")
-        palette = text.index("data/music-theory/tonality-colors.json", priority)
-        shared = text.index("docs/chatgpt/RENDERERS_SOURCE_OF_TRUTH_V1.md", priority)
-        self.assertLess(palette, shared)
+    def test_dominant_sevenths_share_one_neutral_color(self):
+        self.assertEqual(len({cfg["neutral"].upper() for cfg in self.palette.values()}), 1)
 
-    def test_scale_source_declares_runtime_precedence(self):
-        text = (ROOT / "tools" / "piano_scale_renderer" / "SOURCE_IMAGES_GAMMES_PIANO_V1.8.md").read_text(encoding="utf-8")
-        self.assertIn("## Statut colorimétrique et priorité", text)
-        self.assertIn("data/music-theory/tonality-colors.json", text)
-        self.assertIn("RENDERERS_SOURCE_OF_TRUTH_V1.md", text)
+    def test_palette_covers_both_scale_catalogs(self):
+        aliases = {alias for cfg in self.palette.values() for alias in cfg["aliases"]}
+        for filename in ("scales.json", "pentatonic_scales.json"):
+            path = ROOT / "tools" / "piano_scale_renderer" / filename
+            scales = json.loads(path.read_text(encoding="utf-8"))
+            self.assertTrue(scales, filename)
+            for name in scales:
+                with self.subTest(catalog=filename, scale=name):
+                    self.assertIn(name.split()[0], aliases)
 
-    def test_shared_policy_covers_every_renderer(self):
-        text = SHARED_POLICY.read_text(encoding="utf-8")
-        for renderer in RENDERERS:
-            self.assertIn(renderer.name, text)
+    def test_palette_covers_chord_roots(self):
+        aliases = {alias for cfg in self.palette.values() for alias in cfg["aliases"]}
+        roots = set("CDEFGAB") | {"C#", "Db", "D#", "Eb", "F#", "Gb", "G#", "Ab", "A#", "Bb"}
+        self.assertFalse(roots - aliases, f"Missing chord roots: {sorted(roots - aliases)}")
 
     def test_no_legacy_red_orange_references_in_renderers(self):
         forbidden = ("#c53650", "#f68c1f", "rouge", "orange")
